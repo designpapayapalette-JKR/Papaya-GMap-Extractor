@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Papaya GMap Extractor</title>
+  <link rel="icon" type="image/png" href="../icons/favicon.png" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="brand">
+      <img src="../icons/favicon.png" class="logo" alt="Papaya GMap Extractor" />
+      <div>
+        <div class="brand-title">Papaya GMap Extractor</div>
+        <div class="conn-badge" id="conn"><span class="conn-dot"></span><span>Google Maps & SERP Extractor</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Google Maps Dedicated Navigation Tabs Bar -->
+  <nav class="tabs-bar">
+    <button class="tab-btn active" data-tab="tab-maps">
+      <svg class="tab-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>Google Maps & SERP</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-export">
+      <svg class="tab-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Export & Sync</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-settings">
+      <svg class="tab-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>AI & Cloud</span>
+    </button>
+  </nav>
+
+  <!-- KPI Live Header -->
+  <div style="padding: 10px 14px 0;">
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-value highlight" id="countLeads">0</div>
+        <div class="kpi-label">Leads Saved</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value success" id="statAvgScore">—</div>
+        <div class="kpi-label">Avg Quality</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value" id="statHotLeads">0</div>
+        <div class="kpi-label">Hot Leads (A/A+)</div>
+      </div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  </div>
+
+  <!-- TAB 1: GOOGLE MAPS & SERP HUB -->
+  <main id="tab-maps" class="tab-content active">
+    <div class="card">
+      <div class="card-title">
+        <svg class="title-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Google Maps Search & SERP Offset</span>
+      </div>
+      <label class="field">
+        <span>Search Query / Keyword</span>
+        <input type="text" id="query" placeholder="e.g. Plumbers in Austin, TX" />
+      </label>
+      <div class="row">
+        <label class="field"><span>Max Leads Target</span><input type="number" id="maxResults" value="50" min="1" max="5000" /></label>
+        <label class="field"><span>Scroll Speed (ms)</span><input type="number" id="scrollPause" value="900" step="100" min="400" /></label>
+      </div>
+      <div class="row" style="margin-top:6px;">
+        <label class="field"><span>Start SERP Page</span><input type="number" id="startPage" value="1" min="1" max="100" title="e.g. 4 skips top 60 cards and starts on Page 4" /></label>
+        <label class="field"><span>Results Per Page</span><input type="number" id="pageSize" value="20" min="10" max="50" /></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg class="title-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span>Auto Grid Sweep Area Expansion</span>
+      </div>
+      <label class="check"><input type="checkbox" id="gridSweep" checked /><span>Enable automatic grid search over surrounding map tiles</span></label>
+      <div class="row" style="margin-top:8px;">
+        <label class="field"><span>Max Grid Depth</span><input type="number" id="gridMaxDepth" value="1" min="1" max="4" /></label>
+        <label class="field"><span>Max Grid Searches</span><input type="number" id="gridMaxSearches" value="16" min="1" max="100" /></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg class="title-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Google Maps Lead Quality & Filters</span>
+      </div>
+      <div class="row">
+        <label class="field"><span>Min Google Rating</span><input type="number" id="minRating" value="0" min="0" max="5" step="0.1" /></label>
+        <label class="field"><span>Min Review Count</span><input type="number" id="minReviews" value="0" min="0" /></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>Business Age Preset</span>
+          <select id="filterAgePreset">
+            <option value="all">All Business Ages</option>
+            <option value="old_10">Veteran Business (10+ years)</option>
+            <option value="old_5">Established Business (5+ years)</option>
+            <option value="new_2">New Business (&lt; 2 years old)</option>
+            <option value="new_1">Startup / Brand New (&lt; 1 year old)</option>
+          </select>
+        </label>
+        <label class="field"><span>Agency Opportunity</span>
+          <select id="filterOpportunity">
+            <option value="all">All Opportunities</option>
+            <option value="unclaimed">Unclaimed GBP Profile</option>
+            <option value="nowebsite">Missing Website</option>
+            <option value="nobooking">No Booking Link</option>
+            <option value="lowreviews">Low Reviews (&lt;15)</option>
+            <option value="lowrating">Low Rating (&lt;4.0)</option>
+          </select>
+        </label>
+      </div>
+      <div class="check-grid">
+        <label class="check"><input type="checkbox" id="requireWebsite" /><span>Has website</span></label>
+        <label class="check"><input type="checkbox" id="requirePhone" /><span>Has phone</span></label>
+        <label class="check"><input type="checkbox" id="requireClaimed" /><span>Is GBP claimed</span></label>
+        <label class="check"><input type="checkbox" id="onlyOperational" /><span>Open business</span></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg class="title-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Extraction Depth</span>
+      </div>
+      <label class="check"><input type="checkbox" id="deepDetails" /><span>Deep Detail Mode (Inspects place panel for full 7-day hours schedule & reviews)</span></label>
+      <label class="check" style="margin-top:6px;"><input type="checkbox" id="collectReviews" /><span>Extract top customer reviews & owner responses</span></label>
+      <label class="field" style="margin-top:6px;"><span>Max Reviews per Place</span><input type="number" id="maxReviews" value="20" min="1" max="100" /></label>
+    </div>
+  </main>
+
+  <!-- TAB 2: EXPORT & SYNC HUB -->
+  <main id="tab-export" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <svg class="title-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export & Leads Manager Hub</span>
+      </div>
+      <div class="row">
+        <label class="field"><span>Sort Order</span>
+          <select id="sortOrder">
+            <option value="score_desc">Lead Score (High → Low)</option>
+            <option value="age_desc">Business Age (Oldest → Newest)</option>
+            <option value="age_asc">Business Age (Newest / Startups First)</option>
+            <option value="rating_desc">Rating (Highest → Lowest)</option>
+            <option value="reviews_desc">Review Count (Most → Least)</option>
+            <option value="name_asc">Name (A → Z)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Export Format</span>
+          <select id="exportFormat">
+            <option value="csv">CSV File (.csv)</option>
+            <option value="xlsx" selected>Excel Spreadsheet (.xlsx)</option>
+            <option value="json">JSON Dataset (.json)</option>
+            <option value="gsheet">Google Sheets Sync (.gsheet)</option>
+          </select>
+        </label>
+      </div>
+      <label class="check" style="margin-bottom:10px;"><input type="checkbox" id="dedupe" checked /><span>Remove duplicate leads automatically</span></label>
+
+      <span style="font-size:11px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">SELECT EXPORT COLUMNS:</span>
+      <div class="cols-box" id="colsBox"></div>
+
+      <div class="actions" style="margin-top:12px;">
+        <button id="btnExport" class="primary">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export (<span id="exportCount">0</span>)</span>
+        </button>
+        <button id="btnViewer">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Leads Manager</span>
+        </button>
+        <button id="btnMap">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span>Map View</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 3: AI BRAIN, NEONDB & SETTINGS HUB -->
+  <main id="tab-settings" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <svg class="title-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>AI Brain (LLM) Lead Scoring & Pitching</span>
+      </div>
+      <div class="row">
+        <label class="field"><span>LLM Provider</span>
+          <select id="llmProvider">
+            <option value="groq" selected>Groq AI (Fast Llama 3.3 70B)</option>
+            <option value="openai">OpenAI (GPT-4o / GPT-4o-mini)</option>
+            <option value="anthropic">Anthropic Claude</option>
+            <option value="custom">Custom Endpoint (Ollama / Local)</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        <span>AI Brain API Key</span>
+        <input type="text" id="llmApiKey" value="" placeholder="Paste Groq, OpenAI, or Claude API Key" />
+      </label>
+      <div class="row">
+        <label class="field"><span>AI Model</span><input type="text" id="llmModel" value="llama-3.3-70b-versatile" placeholder="e.g. llama-3.3-70b-versatile" /></label>
+        <label class="field"><span>Base URL</span><input type="text" id="llmBaseUrl" value="https://api.groq.com/openai/v1/chat/completions" placeholder="https://..." /></label>
+      </div>
+      <div class="actions" style="margin-top:8px;">
+        <button id="btnTestLLM" class="primary">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Test AI Brain Connection</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg class="title-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span>NeonDB Cloud Storage & 3-Day Auto-Purge</span>
+      </div>
+      <label class="field">
+        <span>NeonDB Connection String</span>
+        <input type="text" id="neonConnectionString" value="postgresql://neondb_owner:npg_iNGcpRa5k8gt@ep-noisy-tree-azddwe0t-pooler.c-3.ap-southeast-1.aws.neon.tech/neondb?sslmode=require" placeholder="postgresql://user:pass@ep-name.region.aws.neon.tech/neondb?sslmode=require" />
+      </label>
+      <div class="row">
+        <label class="field"><span>Auto-Purge Retention</span>
+          <select id="neonRetentionDays">
+            <option value="30" selected>30 Days (Recommended)</option>
+            <option value="7">7 Days</option>
+            <option value="3">3 Days</option>
+            <option value="1">1 Day (High Turnover)</option>
+            <option value="0">Manual Only</option>
+          </select>
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" id="neonAutoSync" checked /><span>Auto-sync extracted leads to NeonDB in background</span></label>
+      <label class="check"><input type="checkbox" id="neonAutoPurge" checked /><span>Auto-purge leads older than 30 days to stay within 0.5 GB</span></label>
+
+      <div class="actions" style="margin-top:10px;">
+        <button id="btnTestNeon" class="primary">
+          <span>⚡ Test Neon & Init Schema</span>
+        </button>
+        <button id="btnSyncNeon">
+          <span>☁️ Sync All to Neon</span>
+        </button>
+<button id="btnPurgeNeon" class="danger">
+          <span>🧹 Purge Expired (>30 Days)</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg class="title-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span>Background Website Enrichment</span>
+      </div>
+      <label class="check"><input type="checkbox" id="enrichAfter" checked /><span>Auto-audit website pixels, CMS & emails after extraction</span></label>
+      <div class="row" style="margin-top:8px;">
+        <label class="field"><span>Parallel Workers</span><input type="number" id="workers" value="3" min="1" max="10" /></label>
+        <div style="flex:1;display:flex;align-items:flex-end;"><button id="btnEnrich">Audit Web Now</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg class="title-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>Webhook & Batch Automation</span>
+      </div>
+      <label class="field"><span>Webhook Receiver URL</span><input type="text" id="webhookUrl" placeholder="https://api.yourdomain.com/webhook" /></label>
+      <button id="btnWebhook" style="margin-bottom:10px;">Send Leads to Webhook</button>
+
+      <label class="field"><span>Batch Queries (One per line)</span><textarea id="batchQueries" rows="2" placeholder="Plumbers in Austin&#10;Electricians in Dallas"></textarea></label>
+      <div class="actions">
+        <button id="btnQueue" class="primary">Run Queue</button>
+        <button id="btnCancelQueue" class="danger">Cancel Queue</button>
+      </div>
+    </div>
+
+    <!-- Real-Time Error & Activity Log Console (24-Hour Auto-Purge) -->
+    <div class="card">
+      <div class="card-title" style="justify-content: space-between;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <svg class="title-svg" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Error & Activity Logs</span>
+        </div>
+        <span class="badge" id="logBadge" style="font-size:10px;background:rgba(251,146,60,0.15);color:#fb923c;padding:2px 6px;border-radius:4px;">0 Logs</span>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <select id="logFilter" style="font-size:11px;padding:4px 8px;border-radius:6px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,0.1);flex:1;">
+          <option value="all">Show All Logs</option>
+          <option value="error">Errors Only (🚨)</option>
+          <option value="warn">Warnings Only (⚠️)</option>
+          <option value="info">System Info (ℹ️)</option>
+        </select>
+        <button id="btnCopyLogs" style="font-size:11px;padding:4px 10px;">📋 Copy</button>
+        <button id="btnClearLogs" class="danger" style="font-size:11px;padding:4px 10px;">🧹 Clear</button>
+      </div>
+      <textarea id="debugLog" rows="5" readonly style="font-family:monospace;font-size:10.5px;background:#090d16;color:#38bdf8;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px;line-height:1.4;resize:vertical;" placeholder="Real-time extraction logs will stream here..."></textarea>
+      <div style="font-size:10px;color:#64748b;margin-top:4px;display:flex;justify-content:space-between;">
+        <span>🕒 Logs auto-purged after 24 hours</span>
+        <span id="logLastUpdated">Live Stream</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg class="title-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Direct URLs & Management</span>
+      </div>
+      <label class="field"><span>Direct Place URLs</span><textarea id="directUrls" rows="2" placeholder="Paste Google Maps URLs here..."></textarea></label>
+      <div class="actions">
+        <button id="btnImport">Import URLs</button>
+        <button id="btnClear" class="danger">Clear Storage</button>
+      </div>
+    </div>
+    <!-- Real-Time Extracted Leads Live Preview Table -->
+    <div class="card">
+      <div class="card-title" style="justify-content: space-between;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <svg class="title-svg" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Live Extracted Leads Preview</span>
+        </div>
+        <button id="btnOpenFullViewer" style="font-size:10px;padding:3px 8px;width:auto;flex:none;">Full Viewer ↗</button>
+      </div>
+      <div class="table-wrap" style="max-height: 150px; overflow-y: auto; border: 1px solid var(--card-border); border-radius: 8px; background: #ffffff;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 11px; text-align: left;">
+          <thead>
+            <tr style="background: #f1f5f9; border-bottom: 1px solid #cbd5e1; color: #475569; position: sticky; top: 0; z-index: 5;">
+              <th style="padding: 6px 8px;">Business Name</th>
+              <th style="padding: 6px 8px;">Phone</th>
+              <th style="padding: 6px 8px;">Rating</th>
+              <th style="padding: 6px 8px;">Score</th>
+            </tr>
+          </thead>
+          <tbody id="previewTableBody">
+            <tr>
+              <td colspan="4" style="padding: 12px; text-align: center; color: #94a3b8;">No leads extracted yet. Click Start Extraction above.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Fixed App Footer Actions -->
+  <footer class="app-footer">
+    <div class="status-text" id="statusLine">Ready</div>
+    <div class="actions">
+      <button id="btnStart" class="primary">
+        <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>Start</span>
+      </button>
+      <button id="btnStop" class="danger" disabled>
+        <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
+        <span>Stop</span>
+      </button>
+      <button id="btnDownload" class="btn" title="Export leads (uses selected template)">
+        <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Download</span>
+      </button>
+      <button id="btnFooterViewer">
+        <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Viewer</span>
+      </button>
+    </div>
+  </footer>
+
+  <script src="../lib/browserPolyfill.js"></script>
+  <script src="../lib/xlsx.full.min.js"></script>
+  <script src="../lib/leadScorer.js"></script>
+  <script src="../lib/mapExport.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

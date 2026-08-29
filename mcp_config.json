@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "leadpulse-pro": {
+      "command": "node",
+      "args": [
+        "D:/Data Extractor By PP/google-maps-extractor/mcp-server/index.js"
+      ]
+    }
+  }
+}

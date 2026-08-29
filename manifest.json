@@ -1,0 +1,123 @@
+{
+  "manifest_version": 3,
+  "name": "Papaya GMap Extractor",
+  "short_name": "Papaya GMap",
+  "version": "3.0.2",
+  "description": "Papaya GMap Extractor — The ultimate Chromium B2B lead extractor for Google Maps and Google SERP. Features SERP page offset, multi-tile grid expansion, AI lead scoring, NeonDB 30-day cloud auto-purge, and instant Excel / Google Sheets sync.",
+  "minimum_chrome_version": "108",
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "storage",
+    "downloads",
+    "scripting",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Papaya GMap Extractor",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.google.com/maps/*",
+        "https://maps.google.com/*",
+        "https://www.google.com/maps/*",
+        "https://*.google.co.uk/maps/*",
+        "https://*.google.ca/maps/*",
+        "https://*.google.co.in/maps/*",
+        "https://*.google.com.au/maps/*",
+        "https://*.google.de/maps/*",
+        "https://*.google.fr/maps/*",
+        "https://*.google.es/maps/*",
+        "https://*.google.it/maps/*",
+        "https://*.google.com.br/maps/*",
+        "https://*.google.co.jp/maps/*",
+        "https://*.google.nl/maps/*",
+        "https://*.google.com.mx/maps/*",
+        "https://*.google.co.id/maps/*",
+        "https://*.google.com.tr/maps/*",
+        "https://*.google.ch/maps/*",
+        "https://*.google.se/maps/*",
+        "https://*.google.pl/maps/*",
+        "https://*.google.be/maps/*",
+        "https://*.google.at/maps/*",
+        "https://*.google.co.za/maps/*",
+        "https://*.google.com.sg/maps/*",
+        "https://*.google.com.hk/maps/*",
+        "https://*.google.co.kr/maps/*",
+        "https://*.google.com.tw/maps/*",
+        "https://*.google.com/search*",
+        "https://www.google.com/search*",
+        "https://*.google.co.uk/search*",
+        "https://*.google.co.in/search*",
+        "https://*.google.ca/search*",
+        "https://*.google.com.au/search*",
+        "https://*.google.de/search*"
+      ],
+      "js": ["lib/browserPolyfill.js", "lib/leadScorer.js", "content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "exclude_matches": [
+        "https://*.google.com/maps/*",
+        "https://maps.google.com/*",
+        "https://www.google.com/maps/*",
+        "https://*.google.co.uk/maps/*",
+        "https://*.google.ca/maps/*",
+        "https://*.google.co.in/maps/*",
+        "https://*.google.com.au/maps/*",
+        "https://*.google.de/maps/*",
+        "https://*.google.fr/maps/*",
+        "https://*.google.es/maps/*",
+        "https://*.google.it/maps/*",
+        "https://*.google.com.br/maps/*",
+        "https://*.google.co.jp/maps/*",
+        "https://*.google.nl/maps/*",
+        "https://*.google.com.mx/maps/*"
+      ],
+      "js": ["lib/browserPolyfill.js", "lib/leadScorer.js", "universalExtractor.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "lib/browserPolyfill.js",
+        "lib/leadScorer.js",
+        "lib/xlsx.full.min.js",
+        "lib/mapExport.js",
+        "content.js",
+        "universalExtractor.js",
+        "linkedinContent.js",
+        "icons/*",
+        "viewer.html",
+        "viewer.js",
+        "popup/*"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
